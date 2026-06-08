@@ -1,0 +1,67 @@
+! Double Heat Source Model
+
+CMSEL ,ALL
+*GET ,EMAX ,ELEM , ,NUM ,MAX
+*GET ,EMIN ,ELEM , ,NUM ,MIN
+ALLSEL
+
+TIME_WELD =31            ! Welding time
+DT =0.1                  ! Time increment
+
+A =0.003
+B =0.003
+C1 =0.004                ! Goldak model parameter
+C2 =0.0015
+TAU =0
+FF =0.6
+FR =1.4
+
+Q =1480*0.7
+
+VEL =0.005
+
+NPT =TIME_WELD/DT        ! Step count
+NROPT ,FULL              ! Newton Raphson option
+
+*DO ,i ,1 ,NPT ,1        ! First loop for time step
+
+WTIME =(i*DT)
+TIME ,WTIME
+
+HCENTER =VEL*WTIME
+
+*DO ,jj ,EMIN ,EMAX ,1   ! Second loop to select the centroid of each element
+
+X =CENTRX(jj)
+Y =CENTRY(jj)
+Z =CENTRZ(jj)
+
+CSI1 =Z+0.005+VEL*(TAU-WTIME)
+CSI2 =Z-0.005+VEL*(TAU-WTIME)
+
+*IF ,Z ,GT ,HCENTER ,THEN
+   C =C1
+   F =FF
+*ELSE
+   C =C2
+   F =FR
+*ENDIF
+
+PART1 =(6*(3**0.5)*Q*F)/(A*B*C*3.14*(3.14**0.5))
+
+PART2 =(exp(-3*(X/A)**2))*(exp(-3*(Y/B)**2))*(exp(-3*((CSI1/C)**2)))
+PART3 =(exp(-3*(X/A)**2))*(exp(-3*(Y/B)**2))*(exp(-3*((CSI2/C)**2)))
+
+QF =PART1*PART2 + PART1*PART3   ! Goldak model equation in three parts to model
+
+BFE ,jj ,HGEN , ,QF            ! define element load, here heat generation
+
+*ENDDO
+
+SOLVE
+
+*ENDDO
+
+CMSEL ,ALL                     ! Selecting components, here all are selected
+BFEDELE ,ALL ,ALL              ! Deletes element load
+ALLSET

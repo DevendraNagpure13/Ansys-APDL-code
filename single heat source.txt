@@ -1,0 +1,68 @@
+! Coding script
+
+! Single Heat Source Model
+
+CMSEL ,ALL
+*GET ,EMAX ,ELEM , ,NUM ,MAX
+*GET ,EMIN ,ELEM , ,NUM ,MIN
+ALLSEL
+
+TIME_WELD =31            ! Welding time
+DT =0.1                  ! Time increment
+
+A =0.003                 ! Goldak model parameter
+B =0.003
+C1 =0.004
+C2 =0.0015
+TAU =0
+FF =0.6
+FR =1.4
+
+Q =(1480*0.8)
+
+VEL =0.005               ! Welding speed
+
+NPT =TIME_WELD/DT        ! Step count
+NROPT ,FULL              ! Newton Raphson option
+
+*DO ,i ,1 ,NPT ,1        ! First loop for time step
+
+WTIME =(i*DT)
+TIME ,WTIME
+
+HCENTER =VEL*WTIME       ! Defining moving center
+
+*DO ,jj ,EMIN ,EMAX ,1   ! Second loop to select the centroid of each element
+
+X =CENTRX(jj)            ! centroid
+Y =CENTRY(jj)
+Z =CENTRZ(jj)
+
+CSI =Z+VEL*(TAU-WTIME)   ! Moving coordinate, here Z is moving coordinate
+
+*IF ,Z ,GT ,HCENTER ,THEN    ! If and else command for front or rear
+   C =C1                    ! parameter for front
+   F =FF
+*ELSE
+   C =C2                    ! parameter for rear
+   F =FR
+*ENDIF
+
+PART1 =(6*(3**0.5)*Q*F)/(A*B*C*3.14*(3.14**0.5))
+
+PART2 =(exp(-3*(X/A)**2))*(exp(-3*(Y/B)**2))*
+        (exp(-3*((CSI/C)**2)))
+
+QF =PART1*PART2            ! Goldak model equation in two parts
+
+BFE ,jj ,HGEN, ,QF        ! define element load, here heat generation
+
+*ENDDO
+
+SOLVE
+
+*ENDDO
+
+CMSEL ,ALL                ! Selecting components, here all are selected
+BFEDELE ,ALL ,ALL         ! Deletes element load
+ALLSET

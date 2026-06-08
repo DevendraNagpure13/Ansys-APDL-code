@@ -1,0 +1,79 @@
+! APDL code for Single Pressure Source
+
+! pressure loading start
+
+*DEL ,_FNCNAME
+*DEL ,_FNCMID
+*DEL ,_FNC_C1
+*DEL ,_FNC_C2
+*DEL ,_FNCSSYS
+
+*SET ,_FNCNAME ,'pre_load'
+
+*DIM ,_FNC_C1 ,,1
+*DIM ,_FNC_C2 ,,1
+
+*SET ,_FNC_C1(1) ,0.005
+*SET ,_FNC_C2(1) ,0.005
+
+*SET ,_FNCSSYS ,0
+
+!/INPUT ,...\..\pr_s.func , , ,1
+
+*DIM ,%_FNCNAME% ,TABLE ,6 ,20 ,1 , , , ,%_FNCSSYS%
+
+! Begin of equation: 1000*exp((-3)*((X)^2+((Z)-v*(TIME))^2)/(R^2))
+
+*SET ,%_FNCNAME%(0,0,1) ,0.0 ,999
+*SET ,%_FNCNAME%(2,0,1) ,0.0
+
+*SET ,%_FNCNAME%(3,0,1) ,%_FNC_C1(1)%
+*SET ,%_FNCNAME%(4,0,1) ,%_FNC_C2(1)%
+*SET ,%_FNCNAME%(5,0,1) ,0.0
+*SET ,%_FNCNAME%(6,0,1) ,0.0
+
+*SET ,%_FNCNAME%(0,1,1) ,1.0 ,-1 ,0 ,0 ,0 ,0 ,0
+*SET ,%_FNCNAME%(0,2,1) ,0.0 ,-2 ,0 ,1 ,0 ,0 ,-1
+*SET ,%_FNCNAME%(0,3,1) ,0.0 ,-3 ,0 ,1 ,-1 ,2 ,-2
+*SET ,%_FNCNAME%(0,4,1) ,0.0 ,-1 ,0 ,3 ,0 ,0 ,-3
+*SET ,%_FNCNAME%(0,5,1) ,0.0 ,-2 ,0 ,1 ,-3 ,3 ,-1
+*SET ,%_FNCNAME%(0,6,1) ,0.0 ,-1 ,0 ,2 ,0 ,0 ,2
+*SET ,%_FNCNAME%(0,7,1) ,0.0 ,-3 ,0 ,1 ,-2 ,17 ,-1
+*SET ,%_FNCNAME%(0,8,1) ,0.0 ,-1 ,0 ,1 ,17 ,3 ,1
+*SET ,%_FNCNAME%(0,9,1) ,0.0 ,-4 ,0 ,1 ,-4 ,2 ,-1
+*SET ,%_FNCNAME%(0,10,1) ,0.0 ,-1 ,0 ,2 ,0 ,0 ,-4
+*SET ,%_FNCNAME%(0,11,1) ,0.0 ,-5 ,0 ,1 ,-4 ,17 ,-1
+*SET ,%_FNCNAME%(0,12,1) ,0.0 ,-1 ,0 ,1 ,-3 ,1 ,-5
+*SET ,%_FNCNAME%(0,13,1) ,0.0 ,-3 ,0 ,1 ,-2 ,3 ,-1
+*SET ,%_FNCNAME%(0,14,1) ,0.0 ,-1 ,0 ,2 ,0 ,0 ,18
+*SET ,%_FNCNAME%(0,15,1) ,0.0 ,-2 ,0 ,1 ,18 ,17 ,-1
+*SET ,%_FNCNAME%(0,16,1) ,0.0 ,-1 ,0 ,1 ,-3 ,-4 ,-2
+*SET ,%_FNCNAME%(0,17,1) ,0.0 ,-1 ,7 ,1 ,-1 ,0 ,0
+*SET ,%_FNCNAME%(0,18,1) ,0.0 ,-2 ,0 ,1000 ,0 ,0 ,-1
+*SET ,%_FNCNAME%(0,19,1) ,0.0 ,-3 ,0 ,1 ,-2 ,3 ,-1
+*SET ,%_FNCNAME%(0,20,1) ,0.0 ,99 ,0 ,1 ,-3 ,0 ,0
+
+! End of equation:
+! 1000*exp(-3)*((X)^2+((Z)-v*(TIME))^2)/(R^2))
+!-->
+
+!*
+
+ANTYPE ,4
+
+!*
+TRNOPT ,FULL
+LUMPM ,0
+!*
+
+! putting loads on nodes
+
+FIST ,2 ,2 ,1 ,ORDE ,2
+FITEM ,2 ,105
+FITEM ,2 ,178
+
+/GO
+
+!*
+
+SF ,A1 ,PRES ,%PRE_LOAD%
